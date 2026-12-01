@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>KM Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Pharm Connection CI ===== */
+:root{
+  --primary:#1B2F72; --navy:#1B2F72; --royal:#2563B5; --cyan:#00AEEF; --sky:#5BB8E0;
+  --powder:#D8EEF9; --ice:#F0F8FD; --text:#1A1A2E; --white:#FFFFFF; --gray:#AEADB3;
+  --muted:#5B6478; --line:#D5E3EF; --ok:#0E8A5F; --ok-bg:#E3F6EE; --warn:#A86A00; --warn-bg:#FFF4DB;
+  --bad:#B42318; --bad-bg:#FDECEA; --radius:14px; --shadow:0 6px 22px rgba(27,47,114,.09);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Prompt','Noto Sans Thai',sans-serif;font-size:16px;line-height:1.6;color:var(--text);background:var(--ice)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--royal)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+[hidden]{display:none !important}
+
+/* ---- header ---- */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,var(--primary) 0%,var(--royal) 55%,var(--cyan) 100%)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 58%,rgba(255,255,255,.10) 58%,rgba(255,255,255,.10) 70%,transparent 70%)}
+.hero::after{content:"";position:absolute;right:-90px;top:-120px;width:340px;height:340px;border-radius:50%;border:2px solid rgba(255,255,255,.22);box-shadow:0 0 0 38px rgba(255,255,255,.05)}
+.hero .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:0}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-logo{width:56px;flex-shrink:0}
+.brand-logo img{width:100%;height:auto;object-fit:contain;display:block;border-radius:12px;background:#fff;padding:4px}
+.brand-badge{width:56px;height:56px;border-radius:16px;background:#fff;color:var(--primary);display:grid;place-items:center;font-size:30px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.brand small{display:block;font-size:13px;font-weight:400;opacity:.9;letter-spacing:.2px}
+.brand h1{margin:0;font-size:22px;font-weight:700;line-height:1.3}
+.brand .sys{font-size:14px;font-weight:500;color:#CFF1FF}
+.tabs{display:flex;gap:6px;margin-top:16px;overflow-x:auto;scrollbar-width:none}
+.tabs a{flex:1 0 auto;text-align:center;text-decoration:none;color:#fff;font-weight:500;padding:10px 16px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.12);min-height:46px}
+.tabs a[aria-current="page"]{background:var(--ice);color:var(--primary);font-weight:600}
+
+/* ---- common ---- */
+main{padding:18px 0 40px}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border:1px solid #E6EFF7}
+.stack>*+*{margin-top:14px}
+h2{font-size:20px;font-weight:700;color:var(--primary);margin:0 0 4px}
+h3{font-size:17px;font-weight:600;color:var(--primary);margin:0 0 6px}
+.sec-title{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.sec-title::before{content:"";width:6px;height:24px;border-radius:3px;background:linear-gradient(var(--primary),var(--cyan))}
+.sec-title h2{margin:0}
+.muted{color:var(--muted)} .small{font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:10px;border:0;cursor:pointer;font-weight:600;background:var(--cyan);color:#fff;text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(1.06)} .btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.navy{background:var(--primary)} .btn.ghost{background:#fff;color:var(--primary);border:1.5px solid var(--line)}
+.btn.danger{background:#fff;color:var(--bad);border:1.5px solid #F3C3BE}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.btn.block{width:100%}
+.linkbtn{background:none;border:0;color:var(--royal);text-decoration:underline;cursor:pointer;padding:8px 4px;font-weight:500}
+label.f{display:block;font-weight:500;font-size:14px;margin-bottom:6px;color:var(--primary)}
+input[type=text],input[type=password],input[type=search],input[type=date],select,textarea{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,174,239,.18)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 180px}
+.row>.btn{flex:0 0 auto}
+
+/* warning banner */
+.warn{display:flex;gap:10px;align-items:flex-start;background:var(--warn-bg);border:1px solid #F2D9A0;color:#6B4600;border-radius:12px;padding:12px 14px;font-size:14px}
+.warn b{color:#5A3B00}
+.warn .ico{font-size:18px;line-height:1.3}
+
+/* user bar */
+.userbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+.userbar .who{flex:1;min-width:0}
+.userbar .who b{display:block;color:var(--primary)}
+
+/* notebook cards */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+a.nb{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--text);background:#fff;border-radius:var(--radius);border:1px solid #E1ECF6;box-shadow:var(--shadow);padding:18px 18px 16px;position:relative;overflow:hidden;min-height:170px;transition:transform .15s, box-shadow .15s}
+a.nb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--primary),var(--cyan))}
+a.nb:hover,a.nb:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(27,47,114,.16);outline:none}
+a.nb h3{font-size:17px;margin:0}
+a.nb p{margin:0;font-size:14px;color:var(--muted);flex:1}
+a.nb .meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+a.nb .go{align-self:flex-start;margin-top:6px;font-size:14px;font-weight:600;color:#fff;background:var(--cyan);padding:7px 14px;border-radius:8px}
+
+/* KPI cards */
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.kpi{background:#fff;border-radius:var(--radius);border:1px solid #E1ECF6;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:6px}
+.kpi .lbl{font-size:14px;font-weight:600;color:var(--primary)}
+.kpi .val{font-size:38px;font-weight:800;line-height:1.1;color:var(--primary)}
+.kpi .val span{font-size:16px;font-weight:500;color:var(--muted);margin-left:4px}
+.kpi.low .val{color:#9AA0AE}
+.kpi .tgt{font-size:13px;color:var(--muted)}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;align-self:flex-start}
+.chip.s5,.chip.s4{background:var(--ok-bg);color:var(--ok)}
+.chip.s3{background:#E1F5FD;color:#00739E}
+.chip.s2{background:var(--warn-bg);color:var(--warn)}
+.chip.s1{background:var(--bad-bg);color:var(--bad)}
+.chip.low{background:#ECEDF1;color:#5F6472}
+.chip.none{background:var(--powder);color:var(--royal)}
+.kpi .nline{font-size:12.5px;color:var(--text);background:var(--ice);border-radius:8px;padding:6px 8px}
+.kpi ul{margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.kpi ul li{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed var(--line);padding:3px 0}
+.kpi ul li b{color:var(--text);font-weight:500;text-align:right}
+.kpi .note{font-size:11.5px;color:var(--gray);font-weight:300}
+
+/* staff picker */
+.picker{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
+.picker button{display:flex;width:100%;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;min-height:52px;border:0;border-bottom:1px solid #EEF3F8;background:#fff;cursor:pointer}
+.picker button:hover,.picker button:focus-visible{background:var(--ice);outline:none}
+.picker button span{color:var(--muted);font-size:13px}
+
+/* modal / sheet */
+.backdrop{position:fixed;inset:0;background:rgba(15,25,60,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.backdrop{align-items:center;padding:16px}.sheet{border-radius:20px}}
+.sheet h2{font-size:21px}
+.choice{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px}
+.choice .btn{min-height:64px;font-size:18px}
+.choice .yes{background:var(--ok)} .choice .no{background:var(--bad)} .choice .skip{background:#fff;color:var(--muted);border:1.5px solid var(--line)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;max-width:min(92vw,520px);display:flex;flex-direction:column;gap:8px}
+.t{padding:12px 16px;border-radius:12px;color:#fff;background:var(--primary);box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:15px}
+.t.err{background:var(--bad)} .t.ok{background:var(--ok)}
+
+/* loading */
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);padding:16px 0}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--powder);border-top-color:var(--cyan);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.errbox{background:var(--bad-bg);border:1px solid #F3C3BE;color:#7A1B12;border-radius:12px;padding:14px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 10px;border-bottom:1px solid #EEF3F8;text-align:left;vertical-align:top}
+th{background:var(--powder);color:var(--primary);font-weight:600;white-space:nowrap;position:sticky;top:0}
+td.clip{max-width:260px;white-space:pre-wrap;word-break:break-word}
+tr.test td{color:#9AA0AE}
+
+/* sub tabs */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.subtabs button{min-height:42px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--primary);font-weight:500;cursor:pointer}
+.subtabs button[aria-selected="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.badge{display:inline-block;min-width:22px;padding:0 7px;border-radius:999px;background:var(--cyan);color:#fff;font-size:12px;margin-left:4px}
+
+/* review item */
+.qitem{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.qitem .qa{background:var(--ice);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;word-break:break-word;font-size:14.5px}
+.qitem .qa b{display:block;color:var(--primary);font-size:13px}
+
+/* workshop */
+.seg{display:flex;gap:8px}
+.seg button{flex:1;min-height:52px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;color:var(--primary);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--primary);color:#fff;border-color:var(--primary)}
+.method{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:10px;background:var(--powder);color:var(--primary);font-weight:600}
+.timer{font-size:56px;font-weight:800;color:var(--primary);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.qopt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:#fff}
+.qopt+.qopt{margin-top:8px}
+.qopt input{margin-top:5px;width:20px;height:20px;flex-shrink:0}
+.qopt.done{opacity:.55}
+
+footer{border-top:1px solid var(--line);background:#fff;padding:16px 0;font-size:12.5px;color:var(--muted)}
+footer .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+footer img{width:28px;height:auto;object-fit:contain;display:block;border-radius:6px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-logo" id="brandLogo"><div class="brand-badge" aria-hidden="true">🐻</div></div>
+      <div>
+        <small id="brandUnit">&nbsp;</small>
+        <h1 id="brandOrg">KM Portal</h1>
+        <div class="sys" id="brandSys">กำลังโหลด…</div>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <a href="#/" data-route="use">ใช้งาน</a>
+      <a href="#/workshop" data-route="workshop">Workshop</a>
+      <a href="#/admin" data-route="admin">ผู้ดูแล</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================== หน้าใช้งาน ===================== -->
+  <section id="v-use" hidden>
+    <div id="useLoading" class="loading"><div class="spin"></div>กำลังโหลดข้อมูล…</div>
+    <div id="useError" class="errbox" hidden></div>
+
+    <!-- เข้าใช้งานครั้งแรก -->
+    <div id="onboard" class="card stack" hidden>
+      <div>
+        <h2>เข้าใช้งานครั้งแรก</h2>
+        <p class="muted small" style="margin:0">ใส่รหัสทีมที่ได้จากหัวหน้าโครงการ แล้วเลือกชื่อของคุณ ระบบจะจำไว้ในเครื่องนี้</p>
+      </div>
+      <form id="teamForm" class="row" autocomplete="off">
+        <div><label class="f" for="teamInput">รหัสทีม</label><input id="teamInput" type="password" required maxlength="64" placeholder="เช่น team-xxxxxx"></div>
+        <button class="btn navy" type="submit">ถัดไป</button>
+      </form>
+      <div id="pickBox" hidden>
+        <label class="f" for="staffSearch">ค้นหาชื่อของคุณ</label>
+        <input id="staffSearch" type="search" placeholder="พิมพ์ชื่อหรือกลุ่มงาน">
+        <div id="staffList" class="picker" role="listbox" aria-label="รายชื่อบุคลากร"></div>
+      </div>
+    </div>
+
+    <div id="useMain" hidden>
+      <div class="card userbar">
+        <div class="avatar" id="uAvatar">?</div>
+        <div class="who"><span class="small muted">กำลังใช้งานในชื่อ</span><b id="uName"></b></div>
+        <button class="btn ghost sm" id="switchUser" type="button">เปลี่ยนผู้ใช้</button>
+      </div>
+
+      <div class="warn" style="margin-top:14px"><span class="ico">⚠️</span><div><b>ห้ามใส่ชื่อผู้ป่วย HN หรือข้อมูลที่ระบุตัวผู้ป่วย</b> ทั้งใน NotebookLM และในแบบฟอร์มของหน้านี้ ถ้าเผลอใส่ แจ้งผู้ดูแลเพื่อลบรายการ</div></div>
+
+      <div class="sec-title"><h2>ห้องความรู้</h2></div>
+      <p class="muted" id="welcome" style="margin:-6px 0 12px"></p>
+      <div class="grid" id="nbGrid"></div>
+
+      <div class="sec-title"><h2>ภาพรวมโครงการ</h2></div>
+      <p class="muted small" style="margin:-6px 0 12px">ตัวเลขรวมของทุกคน ไม่แสดงข้อมูลรายบุคคล</p>
+      <div class="kpis" id="useKpis"></div>
+    </div>
+  </section>
+
+  <!-- ===================== หน้า Workshop ===================== -->
+  <section id="v-workshop" hidden>
+    <div id="wsNeedLogin" class="card" hidden>
+      <h2>ต้องเข้าใช้งานก่อน</h2>
+      <p class="muted">ไปที่หน้า "ใช้งาน" ใส่รหัสทีมและเลือกชื่อของคุณ แล้วกลับมาที่หน้านี้</p>
+      <a class="btn navy" href="#/">ไปหน้าใช้งาน</a>
+    </div>
+    <div id="wsMain" class="stack" hidden>
+      <div class="card stack">
+        <div>
+          <h2>Workshop เปรียบเทียบการค้นเองกับ NotebookLM</h2>
+          <p class="muted small" style="margin:0">ผู้เข้าร่วม: <b id="wsWho"></b> · เลือกกลุ่มและรอบตามที่ผู้ดูแลกำหนด ระบบจะบอกวิธีค้นและชุดคำถามให้เอง</p>
+        </div>
+        <div class="row">
+          <div><span class="f">กลุ่ม</span><div class="seg" id="wsGroup"><button type="button" data-v="1" aria-pressed="false">กลุ่ม 1</button><button type="button" data-v="2" aria-pressed="false">กลุ่ม 2</button></div></div>
+          <div><span class="f">รอบ</span><div class="seg" id="wsRound"><button type="button" data-v="1" aria-pressed="false">รอบ 1</button><button type="button" data-v="2" aria-pressed="false">รอบ 2</button></div></div>
+        </div>
+        <div id="wsDesign" hidden></div>
+      </div>
+
+      <div class="card stack" id="wsQBox" hidden>
+        <h3>1. เลือกคำถาม</h3>
+        <div id="wsQs"></div>
+      </div>
+
+      <div class="card stack" id="wsRun" hidden>
+        <h3>2. จับเวลา</h3>
+        <p class="muted small" style="margin:0" id="wsRunHint"></p>
+        <div class="timer" id="wsTimer" aria-live="polite">00:00</div>
+        <div class="row">
+          <button class="btn block" type="button" id="wsStart">▶ เริ่มจับเวลา</button>
+          <button class="btn navy block" type="button" id="wsStop" disabled>■ หยุด (พบคำตอบแล้ว)</button>
+        </div>
+        <div id="wsAnsBox" hidden class="stack">
+          <h3>3. พิมพ์คำตอบที่ค้นได้</h3>
+          <div class="warn"><span class="ico">⚠️</span><div>ห้ามใส่ชื่อ HN หรือข้อมูลที่ระบุตัวผู้ป่วย</div></div>
+          <textarea id="wsAnswer" maxlength="3000" placeholder="คำตอบของคุณ"></textarea>
+          <p class="small muted" style="margin:0">ผลตรวจจะเริ่มที่ "รอตรวจ" และเปลี่ยนได้เฉพาะผู้ตรวจในหน้าผู้ดูแล</p>
+          <button class="btn navy block" type="button" id="wsSubmit">ส่งคำตอบ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== หน้าผู้ดูแล ===================== -->
+  <section id="v-admin" hidden>
+    <div id="adLogin" class="card stack" hidden>
+      <div><h2>หน้าผู้ดูแล</h2><p class="muted small" style="margin:0">สำหรับหัวหน้าโครงการและเจ้าของห้อง ใส่รหัสผู้ดูแลเพื่อดูข้อมูลรายคนและตรวจคำตอบ</p></div>
+      <form id="adForm" class="row" autocomplete="off">
+        <div><label class="f" for="adCode">รหัสผู้ดูแล</label><input id="adCode" type="password" required maxlength="64"></div>
+        <button class="btn navy" type="submit">เข้าสู่ระบบ</button>
+      </form>
+      <div id="adLoginErr" class="errbox" hidden></div>
+    </div>
+
+    <div id="adMain" hidden>
+      <div class="card row">
+        <div><label class="f" for="adReviewer">ฉันคือผู้ตรวจ</label><select id="adReviewer"></select></div>
+        <button class="btn ghost sm" type="button" id="adLogout">ออกจากหน้าผู้ดูแล</button>
+      </div>
+
+      <div class="subtabs" role="tablist">
+        <button role="tab" data-sub="overview" aria-selected="true">ภาพรวม KPI</button>
+        <button role="tab" data-sub="queue" aria-selected="false">คิวตรวจคำตอบ <span class="badge" id="qCount">0</span></button>
+        <button role="tab" data-sub="log" aria-selected="false">บันทึกการใช้งาน</button>
+        <button role="tab" data-sub="lab" aria-selected="false">Workshop</button>
+      </div>
+
+      <!-- ตัวกรองของแท็บใช้งาน -->
+      <div class="card row" id="adFilter">
+        <div><label class="f" for="fNb">ห้อง</label><select id="fNb"><option value="">ทุกห้อง</option></select></div>
+        <div><label class="f" for="fFrom">ตั้งแต่วันที่</label><input type="date" id="fFrom"></div>
+        <div><label class="f" for="fTo">ถึงวันที่</label><input type="date" id="fTo"></div>
+        <button class="btn navy" type="button" id="fApply">กรอง</button>
+        <button class="btn ghost" type="button" id="fExport">ส่งออก Excel</button>
+      </div>
+
+      <div id="adLoading" class="loading" hidden><div class="spin"></div>กำลังโหลด…</div>
+      <div id="adErr" class="errbox" hidden style="margin-top:14px"></div>
+
+      <div data-pane="overview">
+        <div class="sec-title"><h2>KPI ตามตัวกรอง</h2></div>
+        <div class="kpis" id="adKpis"></div>
+      </div>
+      <div data-pane="queue" hidden>
+        <div class="sec-title"><h2>คิวตรวจคำตอบ</h2></div>
+        <p class="muted small" style="margin:-6px 0 12px">ระบบไม่ให้ผู้ถามตรวจรายการของตัวเอง และตรวจได้เฉพาะห้องที่เป็นเจ้าของหรือผู้ตรวจ</p>
+        <div id="adQueue" class="stack"></div>
+      </div>
+      <div data-pane="log" hidden>
+        <div class="sec-title"><h2>บันทึกการใช้งานรายคน</h2></div>
+        <p class="muted small" style="margin:-6px 0 12px" id="logInfo"></p>
+        <div class="tbl-wrap"><table id="adLog"></table></div>
+      </div>
+      <div data-pane="lab" hidden>
+        <div class="card row" style="margin-top:14px">
+          <div><label class="f" for="lFrom">Workshop ตั้งแต่วันที่</label><input type="date" id="lFrom"></div>
+          <div><label class="f" for="lTo">ถึงวันที่</label><input type="date" id="lTo"></div>
+          <button class="btn navy" type="button" id="lApply">กรอง Workshop</button>
+        </div>
+        <p class="muted small">ตัวกรองนี้แยกจากตัวกรองของแท็บใช้งาน</p>
+        <div class="kpis" id="labKpi" style="max-width:420px"></div>
+        <div class="sec-title"><h2>ผลการทดสอบ</h2></div>
+        <div class="tbl-wrap"><table id="labTbl"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="https://i.postimg.cc/s2kkrFkw/Logo_-_Pharm_Connection_-_B.png" alt="Pharm Connection" width="28">
+    <span>พัฒนาโดย Pharm Connection (Thailand) Co., Ltd. · ห้องความรู้ NotebookLM แชร์เฉพาะบัญชีบุคลากร</span>
+  </div>
+</footer>
+
+<div id="toast" aria-live="polite"></div>
+
+<!-- แผ่นถามผลหลังกลับมาจาก NotebookLM -->
+<div class="backdrop" id="quickSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quickTitle">
+    <div id="quickAsk">
+      <p class="muted small" style="margin:0" id="quickNb"></p>
+      <h2 id="quickTitle">ได้คำตอบที่ใช้ได้ไหม</h2>
+      <div class="choice">
+        <button class="btn yes" type="button" data-q="ได้">ได้</button>
+        <button class="btn no" type="button" data-q="ไม่ได้">ไม่ได้</button>
+        <button class="btn skip" type="button" data-q="ข้าม">ข้าม</button>
+      </div>
+    </div>
+    <div id="quickDone" hidden>
+      <h2>บันทึกแล้ว ขอบคุณครับ</h2>
+      <p class="muted">ถ้ามีเวลาอีกนิด ช่วยเล่ารายละเอียดเพื่อให้เจ้าของห้องตรวจคำตอบและปรับปรุงแหล่งข้อมูลได้</p>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="linkbtn" type="button" id="openDetail">ให้รายละเอียดเพิ่ม (ไม่บังคับ)</button>
+      <button class="btn ghost sm" type="button" id="closeQuick" hidden>ปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- แบบฟอร์มละเอียด -->
+<div class="backdrop" id="detailSheet" hidden>
+  <form class="sheet stack" role="dialog" aria-modal="true" aria-labelledby="detailTitle" id="detailForm">
+    <div>
+      <h2 id="detailTitle">รายละเอียดการใช้งาน</h2>
+      <p class="muted small" style="margin:0">หมวดหมู่: <b id="detailNb"></b> · ทุกช่องไม่บังคับ</p>
+    </div>
+    <div class="warn"><span class="ico">⚠️</span><div><b>ห้ามใส่ชื่อผู้ป่วย HN หรือข้อมูลที่ระบุตัวผู้ป่วย</b></div></div>
+    <div><label class="f" for="dQ">คำถามที่ถาม</label><textarea id="dQ" maxlength="2000"></textarea></div>
+    <div><label class="f" for="dA">คำตอบที่ได้จาก NotebookLM</label><textarea id="dA" maxlength="5000"></textarea></div>
+    <div>
+      <span class="f">คะแนน 1–10</span>
+      <div class="scores" id="dScores"></div>
+    </div>
+    <div><label class="f" for="dC">ข้อเสนอแนะ</label><textarea id="dC" maxlength="1000"></textarea></div>
+    <div class="row">
+      <button class="btn ghost" type="button" id="detailCancel">ยกเลิก</button>
+      <button class="btn navy" type="submit" id="detailSave">บันทึก</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* ======================================================================
+   ตั้งค่า: วาง URL ของ Apps Script Web App (ลงท้ายด้วย /exec) ระหว่างเครื่องหมายคำพูด
+   ห้ามใส่รหัสทีมหรือรหัสผู้ดูแลไว้ในไฟล์นี้
+   ====================================================================== */
+const API_URL = 'PASTE_APPS_SCRIPT_URL_HERE';
+
+const NB_PREFIX = 'https://notebooklm.google.com/';
+const PENDING_TTL = 12 * 60 * 60 * 1000;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+/* ---------- ที่เก็บในเครื่อง (ครอบ try/catch ทุกครั้ง) ---------- */
+const store = {
+  get(k, area = 'local') { try { const v = window[area + 'Storage'].getItem('kmp.' + k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } },
+  set(k, v, area = 'local') { try { window[area + 'Storage'].setItem('kmp.' + k, JSON.stringify(v)); } catch (e) {} },
+  del(k, area = 'local') { try { window[area + 'Storage'].removeItem('kmp.' + k); } catch (e) {} }
+};
+
+/* ---------- escape ทุกข้อความจาก Sheet ---------- */
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
+}
+function safeNbUrl(u) { u = String(u || ''); return u.startsWith(NB_PREFIX) && !/[\s"'<>\\]/.test(u) ? u : ''; }
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso); if (isNaN(d)) return esc(iso);
+  return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+}
+function fmtDateTime(iso) {
+  const d = new Date(iso); if (isNaN(d)) return esc(iso || '');
+  return d.toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+/* ---------- เรียก Apps Script (อ่านผลตอบกลับได้ ไม่ใช้ no-cors) ---------- */
+class ApiError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+async function api(action, payload = {}) {
+  if (!/^https:\/\//.test(API_URL)) throw new ApiError('NO_API', 'หน้าเว็บยังไม่ได้ตั้งค่า API_URL — ผู้ดูแลต้องวาง URL ของ Apps Script ในไฟล์ index.html (ดูคู่มือติดตั้งข้อ 5)');
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: 'POST', redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, payload))
+    });
+  } catch (e) {
+    throw new ApiError('NETWORK', 'เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่ ถ้ายังไม่ได้ให้แจ้งผู้ดูแลระบบ');
+  }
+  let j;
+  try { j = await res.json(); } catch (e) { throw new ApiError('BAD_RESPONSE', 'ระบบตอบกลับผิดรูปแบบ ผู้ดูแลอาจต้อง Deploy Apps Script ใหม่ (Who has access: Anyone)'); }
+  if (!j || !j.ok) throw new ApiError(j && j.error || 'ERROR', j && j.message || 'เกิดข้อผิดพลาด ลองใหม่อีกครั้ง');
+  return j.data;
+}
+
+/* ---------- toast ---------- */
+function toast(msg, kind = '') {
+  const t = document.createElement('div');
+  t.className = 't ' + kind; t.textContent = msg;
+  $('#toast').appendChild(t);
+  setTimeout(() => t.remove(), kind === 'err' ? 7000 : 3500);
+}
+
+/* ---------- state ---------- */
+const S = {
+  team: store.get('team'), staffId: store.get('staff'), boot: null,
+  pending: null, openPromise: null, lastLog: null,
+  admin: store.get('admin', 'session'), ad: null, adLab: null,
+  ws: { group: '', round: '', design: null, qid: '', token: '', t0: 0, tick: null, done: store.get('wsDone') || [] }
+};
+
+/* ---------- branding ---------- */
+function applyBranding(b) {
+  if (!b) return;
+  if (/^#[0-9a-fA-F]{6}$/.test(b.primary_color || '')) document.documentElement.style.setProperty('--primary', b.primary_color);
+  $('#brandOrg').textContent = b.org_name || 'KM Portal';
+  $('#brandUnit').textContent = b.unit_name || ' ';
+  $('#brandSys').textContent = b.system_name || '';
+  document.title = (b.system_name || 'KM Portal') + (b.org_name ? ' · ' + b.org_name : '');
+  if (b.logo_url && /^https:\/\//.test(b.logo_url)) {
+    const img = new Image(); img.alt = 'โลโก้ ' + (b.org_name || ''); img.width = 56; img.src = b.logo_url;
+    img.onload = () => { const box = $('#brandLogo'); box.innerHTML = ''; box.appendChild(img); };
+  }
+}
+
+/* ---------- KPI card ---------- */
+function kpiHtml(k) {
+  const fmt = v => v == null ? '—' : (Number.isInteger(v) ? v : Number(v).toFixed(1));
+  const unit = k.unit === '%' ? '%' : ' ' + k.unit;
+  const tgt = (k.target == null || k.target === '') ? 'ยังไม่กำหนดเป้า' : 'เป้า ≥ ' + esc(k.target) + esc(unit);
+  let chip;
+  if (k.low_data) chip = '<span class="chip low">ข้อมูลยังน้อย</span>';
+  else if (k.status) chip = `<span class="chip s${esc(k.status.level)}">${esc(k.status.label)}</span>`;
+  else if (k.value == null) chip = '<span class="chip low">ยังไม่มีข้อมูล</span>';
+  else chip = '<span class="chip none">ยังไม่ประเมินสถานะ</span>';
+  const users = k.users == null ? '' : ` · ผู้ใช้ไม่ซ้ำ ${esc(k.users)} คน`;
+  const extra = (k.extra || []).map(x => `<li><span>${esc(x.label)}</span><b>${esc(x.value)}</b></li>`).join('');
+  return `<div class="kpi${k.low_data ? ' low' : ''}">
+    <div class="lbl">${esc(k.label)}</div>
+    <div class="val">${esc(fmt(k.value))}<span>${k.value == null ? '' : esc(unit.trim())}</span></div>
+    <div class="tgt">${tgt}</div>
+    ${chip}
+    <div class="nline">n = ${esc(k.n)} ${esc(k.n_label || '')}${users}</div>
+    ${extra ? `<ul>${extra}</ul>` : ''}
+    <div class="note">${esc(k.note || '')}</div>
+  </div>`;
+}
+
+/* ==================== หน้าใช้งาน ==================== */
+async function loadUse() {
+  $('#useError').hidden = true;
+  $('#useLoading').hidden = true;
+  if (!S.team) { showOnboard(); return; }
+  $('#useLoading').hidden = false;
+  try {
+    S.boot = await api('bootstrap', { team_code: S.team });
+    applyBranding(S.boot.branding);
+    const me = S.boot.staff.find(s => s.staff_id === S.staffId);
+    if (!me) { S.staffId = null; store.del('staff'); showOnboard(true); }
+    else renderUseMain(me);
+  } catch (e) {
+    if (e.code === 'BAD_TEAM_CODE') { S.team = null; store.del('team'); showOnboard(); toast(e.message, 'err'); }
+    else { $('#useError').hidden = false; $('#useError').textContent = e.message; }
+  } finally { $('#useLoading').hidden = true; }
+}
+
+function showOnboard(pickOnly) {
+  $('#useMain').hidden = true; $('#onboard').hidden = false;
+  $('#teamForm').hidden = !!pickOnly; $('#pickBox').hidden = !pickOnly;
+  if (pickOnly) { renderStaffList(''); $('#staffSearch').value = ''; $('#staffSearch').focus(); }
+  else $('#teamInput').focus();
+}
+
+$('#teamForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const code = $('#teamInput').value.trim(); if (!code) return;
+  const btn = ev.submitter || $('#teamForm button'); btn.disabled = true; btn.textContent = 'กำลังตรวจ…';
+  try {
+    S.boot = await api('bootstrap', { team_code: code });
+    S.team = code; store.set('team', code); $('#teamInput').value = '';
+    applyBranding(S.boot.branding);
+    showOnboard(true);
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'ถัดไป'; }
+});
+
+function renderStaffList(q) {
+  q = q.trim().toLowerCase();
+  const list = (S.boot ? S.boot.staff : []).filter(s => !q || (s.display_name + ' ' + s.unit + ' ' + s.staff_id).toLowerCase().includes(q));
+  $('#staffList').innerHTML = list.length ? list.map(s =>
+    `<button type="button" role="option" data-id="${esc(s.staff_id)}">${esc(s.display_name)}<span>${esc(s.unit)}</span></button>`).join('')
+    : '<p class="muted small" style="padding:12px">ไม่พบชื่อ ถ้าชื่อของคุณไม่มีในรายการ แจ้งผู้ดูแลให้เพิ่มในแท็บ Staff</p>';
+}
+$('#staffSearch').addEventListener('input', e => renderStaffList(e.target.value));
+$('#staffList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (!b) return;
+  S.staffId = b.dataset.id; store.set('staff', S.staffId);
+  const me = S.boot.staff.find(s => s.staff_id === S.staffId);
+  renderUseMain(me); toast('ยินดีต้อนรับ ' + me.display_name, 'ok');
+});
+$('#switchUser').addEventListener('click', () => {
+  S.staffId = null; store.del('staff'); S.pending = null; store.del('pending');
+  showOnboard(true);
+});
+
+function renderUseMain(me) {
+  $('#onboard').hidden = true; $('#useMain').hidden = false;
+  $('#uName').textContent = me.display_name + (me.unit ? ' · ' + me.unit : '');
+  $('#uAvatar').textContent = (me.display_name.replace(/^(ภก\.|ภญ\.|นาย|นาง|น\.ส\.)\s*/, '').trim()[0] || '?');
+  $('#welcome').textContent = S.boot.branding.welcome_text || '';
+  const nbs = S.boot.notebooks.filter(n => safeNbUrl(n.url));
+  $('#nbGrid').innerHTML = nbs.length ? nbs.map(n => `
+    <a class="nb" href="${esc(safeNbUrl(n.url))}" target="_blank" rel="noopener noreferrer" data-id="${esc(n.notebook_id)}">
+      <h3>${esc(n.name)}</h3>
+      <p>${esc(n.description)}</p>
+      <div class="meta"><span>เจ้าของห้อง: ${esc(n.owner || '—')}</span><span>ทบทวนแหล่งข้อมูล: ${fmtDate(n.last_reviewed)}</span></div>
+      <span class="go">เปิดใน NotebookLM ↗</span>
+    </a>`).join('') : '<div class="card muted">ยังไม่มีห้องที่เปิดใช้ ให้ผู้ดูแลเพิ่มในแท็บ Notebooks (active = TRUE)</div>';
+  $('#useKpis').innerHTML = S.boot.kpis.map(kpiHtml).join('');
+  restorePending();
+}
+
+/* ---- กดการ์ด: บันทึกการเปิด แล้วเบราว์เซอร์เปิดแท็บใหม่ตามลิงก์ ---- */
+$('#nbGrid').addEventListener('click', e => {
+  const a = e.target.closest('a.nb'); if (!a) return;
+  if (!safeNbUrl(a.getAttribute('href'))) { e.preventDefault(); return; }
+  const nb = S.boot.notebooks.find(n => n.notebook_id === a.dataset.id);
+  S.pending = { notebook_id: nb.notebook_id, name: nb.name, log_id: null, at: Date.now() };
+  S.openPromise = api('open', { team_code: S.team, staff_id: S.staffId, notebook_id: nb.notebook_id })
+    .then(r => { S.pending.log_id = r.log_id; store.set('pending', S.pending); toast('บันทึกการเปิดห้อง "' + nb.name + '" แล้ว', 'ok'); return r; })
+    .catch(err => { toast('บันทึกการเปิดห้องไม่สำเร็จ: ' + err.message, 'err'); S.pending = null; store.del('pending'); throw err; });
+  S.openPromise.catch(() => {});
+});
+
+function restorePending() {
+  const p = store.get('pending');
+  if (p && p.log_id && Date.now() - p.at < PENDING_TTL) { S.pending = p; showQuick(); }
+  else store.del('pending');
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && S.pending && $('#quickSheet').hidden && $('#detailSheet').hidden) showQuick();
+});
+
+function showQuick() {
+  $('#quickNb').textContent = 'ห้อง: ' + S.pending.name;
+  $('#quickAsk').hidden = false; $('#quickDone').hidden = true; $('#closeQuick').hidden = true;
+  $$('#quickAsk button').forEach(b => b.disabled = false);
+  $('#quickSheet').hidden = false;
+}
+$('#quickAsk').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-q]'); if (!b || !S.pending) return;
+  $$('#quickAsk button').forEach(x => x.disabled = true);
+  try {
+    if (!S.pending.log_id && S.openPromise) await S.openPromise;
+    await api('quick', { team_code: S.team, staff_id: S.staffId, log_id: S.pending.log_id, result: b.dataset.q });
+    S.lastLog = S.pending; S.pending = null; store.del('pending');
+    $('#quickAsk').hidden = true; $('#quickDone').hidden = false; $('#closeQuick').hidden = false;
+  } catch (err) {
+    toast(err.message, 'err'); $$('#quickAsk button').forEach(x => x.disabled = false);
+  }
+});
+$('#closeQuick').addEventListener('click', () => { $('#quickSheet').hidden = true; });
+$('#quickSheet').addEventListener('click', e => { if (e.target.id === 'quickSheet' && !$('#closeQuick').hidden) $('#quickSheet').hidden = true; });
+$('#openDetail').addEventListener('click', async () => {
+  const target = S.lastLog || S.pending;
+  if (!target) return;
+  if (!target.log_id && S.openPromise) { try { await S.openPromise; } catch (e) { return; } }
+  S.detailFor = target;
+  $('#detailNb').textContent = target.name;
+  ['dQ', 'dA', 'dC'].forEach(id => $('#' + id).value = '');
+  $$('#dScores select').forEach(s => s.value = '');
+  $('#quickSheet').hidden = true; $('#detailSheet').hidden = false;
+});
+
+const SCORE_FIELDS = [['score_overall', 'ภาพรวม'], ['score_time', 'ประหยัดเวลา'], ['score_trust', 'ความน่าเชื่อถือ'], ['score_workflow', 'เข้ากับงานประจำ']];
+$('#dScores').innerHTML = SCORE_FIELDS.map(([k, l]) => `<div><label class="f small" for="sc_${k}">${l}</label>
+  <select id="sc_${k}" data-k="${k}"><option value="">— ไม่ให้คะแนน —</option>${Array.from({ length: 10 }, (_, i) => `<option>${10 - i}</option>`).join('')}</select></div>`).join('');
+
+$('#detailCancel').addEventListener('click', () => { $('#detailSheet').hidden = true; });
+$('#detailForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = $('#detailSave'); btn.disabled = true; btn.textContent = 'กำลังบันทึก…';
+  const payload = { team_code: S.team, staff_id: S.staffId, log_id: S.detailFor.log_id,
+    question: $('#dQ').value, answer: $('#dA').value, comment: $('#dC').value };
+  $$('#dScores select').forEach(s => payload[s.dataset.k] = s.value);
+  try {
+    await api('detail', payload);
+    // ถ้าเปิดแบบละเอียดก่อนกดผลด่วน ให้ถือว่าผลด่วนยังว่าง และปิดคำถามค้าง
+    if (S.pending && S.pending.log_id === S.detailFor.log_id) { S.pending = null; store.del('pending'); }
+    $('#detailSheet').hidden = true; toast('บันทึกรายละเอียดแล้ว ขอบคุณครับ', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+  finally { btn.disabled = false; btn.textContent = 'บันทึก'; }
+});
+
+/* ==================== หน้า Workshop ==================== */
+async function loadWorkshop() {
+  if (!S.team || !S.staffId) { $('#wsNeedLogin').hidden = false; $('#wsMain').hidden = true; return; }
+  if (!S.boot) { try { S.boot = await api('bootstrap', { team_code: S.team }); applyBranding(S.boot.branding); } catch (e) { toast(e.message, 'err'); return; } }
+  const me = S.boot.staff.find(s => s.staff_id === S.staffId);
+  if (!me) { $('#wsNeedLogin').hidden = false; $('#wsMain').hidden = true; return; }
+  $('#wsNeedLogin').hidden = true; $('#wsMain').hidden = false;
+  $('#wsWho').textContent = me.display_name;
+}
+function segInit(id, key) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || S.ws.token) return;
+    $$(id + ' button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    S.ws[key] = b.dataset.v; loadLabQuestions();
+  });
+}
+segInit('#wsGroup', 'group'); segInit('#wsRound', 'round');
+
+async function loadLabQuestions() {
+  if (!S.ws.group || !S.ws.round) return;
+  $('#wsDesign').hidden = false; $('#wsDesign').innerHTML = '<div class="loading"><div class="spin"></div>กำลังโหลดคำถาม…</div>';
+  $('#wsQBox').hidden = true; $('#wsRun').hidden = true; S.ws.qid = '';
+  try {
+    const d = await api('labQuestions', { team_code: S.team, group: S.ws.group, round: S.ws.round });
+    S.ws.design = d;
+    const mname = d.method === 'NotebookLM' ? 'ใช้ NotebookLM' : 'ค้นเอง (ไม่ใช้ NotebookLM)';
+    $('#wsDesign').innerHTML = `<span class="method">วิธีค้นรอบนี้: ${esc(mname)}</span> <span class="muted small">ชุดคำถาม ${esc(d.set)} · กำหนดโดยผู้ดูแล</span>`;
+    $('#wsQs').innerHTML = d.questions.length ? d.questions.map(q => {
+      const done = S.ws.done.includes(S.staffId + '|' + q.question_id);
+      return `<label class="qopt${done ? ' done' : ''}"><input type="radio" name="wsq" value="${esc(q.question_id)}">
+        <span><b>${esc(q.question_id)}</b> ${esc(q.question)}${q.notebook ? `<br><span class="small muted">หมวด: ${esc(q.notebook)}</span>` : ''}${done ? '<br><span class="small muted">✓ ส่งแล้วจากเครื่องนี้</span>' : ''}</span></label>`;
+    }).join('') : '<p class="muted">ยังไม่มีคำถามในชุดนี้ ให้ผู้ดูแลเพิ่มในแท็บ LabQuestions</p>';
+    $('#wsQBox').hidden = false;
+  } catch (e) { $('#wsDesign').innerHTML = `<div class="errbox">${esc(e.message)}</div>`; }
+}
+$('#wsQs').addEventListener('change', e => {
+  if (S.ws.token) return;
+  S.ws.qid = e.target.value; $('#wsRun').hidden = false; resetTimerUi();
+  $('#wsRunHint').textContent = S.ws.design.method === 'NotebookLM'
+    ? 'กดเริ่ม แล้วไปถามในห้อง NotebookLM ที่เกี่ยวข้อง พบคำตอบแล้วกลับมากดหยุด'
+    : 'กดเริ่ม แล้วค้นจากแหล่งที่ใช้ประจำ (ไม่ใช้ NotebookLM) พบคำตอบแล้วกลับมากดหยุด';
+});
+function resetTimerUi() {
+  clearInterval(S.ws.tick); $('#wsTimer').textContent = '00:00';
+  $('#wsStart').disabled = false; $('#wsStop').disabled = true; $('#wsAnsBox').hidden = true; $('#wsAnswer').value = '';
+}
+function fmtSec(s) { const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
+$('#wsStart').addEventListener('click', async () => {
+  $('#wsStart').disabled = true;
+  try {
+    const r = await api('labStart', { team_code: S.team, staff_id: S.staffId, group: S.ws.group, round: S.ws.round, question_id: S.ws.qid });
+    S.ws.token = r.token; S.ws.t0 = Date.now();
+    S.ws.tick = setInterval(() => { $('#wsTimer').textContent = fmtSec(Math.floor((Date.now() - S.ws.t0) / 1000)); }, 250);
+    $('#wsStop').disabled = false; $$('#wsQs input').forEach(i => i.disabled = true);
+  } catch (e) { toast(e.message, 'err'); $('#wsStart').disabled = false; }
+});
+$('#wsStop').addEventListener('click', async () => {
+  $('#wsStop').disabled = true;
+  try {
+    const r = await api('labStop', { team_code: S.team, token: S.ws.token });
+    clearInterval(S.ws.tick); $('#wsTimer').textContent = fmtSec(r.seconds);
+    $('#wsAnsBox').hidden = false; $('#wsAnswer').focus();
+  } catch (e) { toast(e.message, 'err'); $('#wsStop').disabled = false; }
+});
+$('#wsSubmit').addEventListener('click', async () => {
+  const ans = $('#wsAnswer').value.trim();
+  if (!ans) { toast('กรุณาพิมพ์คำตอบก่อนส่ง', 'err'); return; }
+  $('#wsSubmit').disabled = true;
+  try {
+    const r = await api('labSubmit', { team_code: S.team, token: S.ws.token, answer: ans });
+    S.ws.done.push(S.staffId + '|' + S.ws.qid); store.set('wsDone', S.ws.done);
+    toast(`ส่งคำตอบแล้ว (${r.seconds} วินาที · ${r.result})`, 'ok');
+    S.ws.token = ''; S.ws.qid = ''; $('#wsRun').hidden = true; loadLabQuestions();
+  } catch (e) { toast(e.message, 'err'); }
+  finally { $('#wsSubmit').disabled = false; }
+});
+
+/* ==================== หน้าผู้ดูแล ==================== */
+function adFilter() { return { notebook_id: $('#fNb').value, from: $('#fFrom').value, to: $('#fTo').value }; }
+function labFilter() { return { from: $('#lFrom').value, to: $('#lTo').value }; }
+
+async function loadAdmin() {
+  if (!S.admin) { $('#adLogin').hidden = false; $('#adMain').hidden = true; $('#adCode').focus(); return; }
+  $('#adLogin').hidden = true; $('#adMain').hidden = false;
+  await Promise.all([refreshUsage(), refreshLab()]);
+}
+function adFail(e) {
+  if (e.code === 'BAD_ADMIN_CODE' || e.code === 'LOCKED') {
+    S.admin = null; store.del('admin', 'session');
+    $('#adMain').hidden = true; $('#adLogin').hidden = false;
+    $('#adLoginErr').hidden = false; $('#adLoginErr').textContent = e.message;
+  } else { $('#adErr').hidden = false; $('#adErr').textContent = e.message; }
+}
+$('#adForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const code = $('#adCode').value.trim(); if (!code) return;
+  $('#adLoginErr').hidden = true;
+  try {
+    S.ad = await api('adminUsage', { admin_code: code, filter: {} });
+    S.admin = code; store.set('admin', code, 'session'); $('#adCode').value = '';
+    $('#adLogin').hidden = true; $('#adMain').hidden = false;
+    renderUsage(); refreshLab();
+  } catch (e) { $('#adLoginErr').hidden = false; $('#adLoginErr').textContent = e.message; }
+});
+$('#adLogout').addEventListener('click', () => { S.admin = null; S.ad = null; store.del('admin', 'session'); loadAdmin(); });
+
+async function refreshUsage() {
+  $('#adErr').hidden = true; $('#adLoading').hidden = false;
+  try { S.ad = await api('adminUsage', { admin_code: S.admin, filter: adFilter() }); renderUsage(); }
+  catch (e) { adFail(e); }
+  finally { $('#adLoading').hidden = true; }
+}
+async function refreshLab() {
+  if (!S.admin) return;
+  try { S.adLab = await api('adminLab', { admin_code: S.admin, filter: labFilter() }); renderLab(); }
+  catch (e) { adFail(e); }
+}
+$('#fApply').addEventListener('click', refreshUsage);
+$('#lApply').addEventListener('click', refreshLab);
+
+function reviewer() { return $('#adReviewer').value; }
+
+function renderUsage() {
+  const d = S.ad;
+  const keepNb = $('#fNb').value, keepRv = store.get('reviewer', 'session') || $('#adReviewer').value;
+  $('#fNb').innerHTML = '<option value="">ทุกห้อง</option>' + d.notebooks.map(n => `<option value="${esc(n.notebook_id)}">${esc(n.name)}</option>`).join('');
+  $('#fNb').value = keepNb;
+  $('#adReviewer').innerHTML = '<option value="">— เลือกชื่อผู้ตรวจ —</option>' + d.reviewers.map(r => `<option value="${esc(r.staff_id)}">${esc(r.display_name)} (${esc(r.staff_id)})</option>`).join('');
+  $('#adReviewer').value = keepRv || '';
+  $('#adKpis').innerHTML = d.kpis.map(kpiHtml).join('');
+  $('#qCount').textContent = d.queue.length;
+  renderQueue();
+  $('#logInfo').textContent = `${d.total_rows} รายการตามตัวกรอง (แถวสีเทา = staff_id ขึ้นต้นด้วย TEST ไม่นับใน KPI)`;
+  const head = ['เวลา', 'ผู้ใช้', 'ห้อง', 'ผลด่วน', 'คำถาม', 'คำตอบ', 'คะแนน (รวม/เวลา/เชื่อถือ/งาน)', 'ข้อเสนอแนะ', 'ผลตรวจ', ''];
+  $('#adLog').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    (d.rows.length ? d.rows.map(r => `<tr class="${r.is_test ? 'test' : ''}">
+      <td>${fmtDateTime(r.timestamp)}</td><td>${esc(r.staff_name)}<br><span class="small muted">${esc(r.staff_id)}</span></td>
+      <td>${esc(r.notebook)}</td><td>${esc(r.quick_result || '—')}</td>
+      <td class="clip">${esc(r.question)}</td><td class="clip">${esc(r.answer)}</td>
+      <td>${[r.score_overall, r.score_time, r.score_trust, r.score_workflow].map(x => esc(x === '' ? '–' : x)).join(' / ')}</td>
+      <td class="clip">${esc(r.comment)}</td>
+      <td>${esc(r.review_result || (r.question && r.answer ? 'รอตรวจ' : '—'))}${r.reviewer_id ? `<br><span class="small muted">โดย ${esc(r.reviewer_id)}</span>` : ''}</td>
+      <td><button class="btn danger sm" type="button" data-del="${esc(r.log_id)}">ลบ</button></td></tr>`).join('')
+      : '<tr><td colspan="10" class="muted">ยังไม่มีบันทึกตามตัวกรองนี้</td></tr>') + '</tbody>';
+}
+
+function renderQueue() {
+  const d = S.ad, me = reviewer();
+  $('#adQueue').innerHTML = d.queue.length ? d.queue.map(q => {
+    const self = me && me === q.staff_id;
+    const allowed = me && q.eligible_reviewers.includes(me);
+    const why = !me ? 'เลือกชื่อผู้ตรวจด้านบนก่อน' : self ? 'คุณเป็นผู้ถามรายการนี้ จึงตรวจเองไม่ได้' : !allowed ? 'คุณไม่ได้เป็นผู้ตรวจของห้องนี้' : '';
+    return `<div class="qitem" data-log="${esc(q.log_id)}">
+      <div class="small muted">${fmtDateTime(q.timestamp)} · ห้อง ${esc(q.notebook)} · ผู้ถาม ${esc(q.staff_name)}</div>
+      <div class="qa"><b>คำถาม</b>${esc(q.question)}</div>
+      <div class="qa"><b>คำตอบจาก NotebookLM</b>${esc(q.answer)}</div>
+      ${why ? `<p class="small muted" style="margin:4px 0">${why}</p>` : `
+      <div class="row">
+        <div><label class="f small">หมายเหตุ (ไม่บังคับ)</label><input type="text" maxlength="1000" data-note></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" type="button" style="background:var(--ok)" data-rv="ถูก">ถูก</button>
+        <button class="btn sm" type="button" style="background:var(--royal)" data-rv="ถูกบางส่วน">ถูกบางส่วน</button>
+        <button class="btn sm" type="button" style="background:var(--bad)" data-rv="ผิด">ผิด</button>
+      </div>`}
+    </div>`;
+  }).join('') : '<div class="card muted">ไม่มีรายการรอตรวจ</div>';
+}
+$('#adReviewer').addEventListener('change', () => { store.set('reviewer', reviewer(), 'session'); renderQueue(); if (S.adLab) renderLab(); });
+
+$('#adQueue').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-rv]'); if (!b) return;
+  const item = b.closest('.qitem');
+  $$('button', item).forEach(x => x.disabled = true);
+  try {
+    await api('review', { admin_code: S.admin, log_id: item.dataset.log, reviewer_id: reviewer(), result: b.dataset.rv, note: $('[data-note]', item).value });
+    toast('บันทึกผลตรวจ "' + b.dataset.rv + '" แล้ว', 'ok'); refreshUsage();
+  } catch (err) { toast(err.message, 'err'); $$('button', item).forEach(x => x.disabled = false); }
+});
+
+$('#adLog').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-del]'); if (!b) return;
+  if (!confirm('ลบรายการนี้ถาวร (รวมผลตรวจของรายการนี้)?\nใช้เมื่อมีข้อมูลผู้ป่วยหลุดเข้ามา การลบย้อนกลับไม่ได้')) return;
+  b.disabled = true;
+  try { await api('deleteLog', { admin_code: S.admin, log_id: b.dataset.del, confirm: true }); toast('ลบรายการแล้ว', 'ok'); refreshUsage(); }
+  catch (err) { toast(err.message, 'err'); b.disabled = false; }
+});
+
+function renderLab() {
+  const d = S.adLab, me = reviewer();
+  $('#labKpi').innerHTML = d.kpi ? kpiHtml(d.kpi) : '';
+  const mname = m => m === 'NotebookLM' ? 'NotebookLM' : 'ค้นเอง';
+  const head = ['เวลา', 'ผู้เข้าร่วม', 'กลุ่ม/รอบ', 'วิธี', 'คำถาม', 'คำตอบอ้างอิง', 'คำตอบ', 'วินาที', 'ผลตรวจ', ''];
+  $('#labTbl').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    (d.rows.length ? d.rows.map(r => {
+      const can = me && me !== r.staff_id;
+      return `<tr class="${r.is_test ? 'test' : ''}" data-lab="${esc(r.lab_id)}">
+        <td>${fmtDateTime(r.timestamp)}</td><td>${esc(r.staff_name)}</td><td>${esc(r.group)}/${esc(r.round)}</td><td>${esc(mname(r.method))}</td>
+        <td class="clip"><b>${esc(r.question_id)}</b> ${esc(r.question)}</td><td class="clip">${esc(r.reference_answer)}</td>
+        <td class="clip">${esc(r.answer)}</td><td>${esc(r.seconds)}</td>
+        <td>${can ? `<select data-labrv><option value="">${esc(r.result)}</option><option>ถูก</option><option>ถูกบางส่วน</option><option>ผิด</option></select>`
+                  : esc(r.result) + (me ? '' : '<br><span class="small muted">เลือกผู้ตรวจก่อน</span>')}
+            ${r.reviewer_id ? `<br><span class="small muted">โดย ${esc(r.reviewer_id)}</span>` : ''}</td>
+        <td><button class="btn danger sm" type="button" data-labdel>ลบ</button></td></tr>`;
+    }).join('') : '<tr><td colspan="10" class="muted">ยังไม่มีผล Workshop ตามตัวกรองนี้</td></tr>') + '</tbody>';
+}
+$('#labTbl').addEventListener('change', async e => {
+  const s = e.target.closest('select[data-labrv]'); if (!s || !s.value) return;
+  const tr = s.closest('tr'); s.disabled = true;
+  try { await api('labReview', { admin_code: S.admin, lab_id: tr.dataset.lab, reviewer_id: reviewer(), result: s.value }); toast('บันทึกผลตรวจ Workshop แล้ว', 'ok'); refreshLab(); }
+  catch (err) { toast(err.message, 'err'); s.disabled = false; s.value = ''; }
+});
+$('#labTbl').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-labdel]'); if (!b) return;
+  if (!confirm('ลบผล Workshop รายการนี้ถาวร? การลบย้อนกลับไม่ได้')) return;
+  try { await api('deleteLab', { admin_code: S.admin, lab_id: b.closest('tr').dataset.lab, confirm: true }); toast('ลบแล้ว', 'ok'); refreshLab(); }
+  catch (err) { toast(err.message, 'err'); }
+});
+
+/* sub tabs: แท็บ Workshop ซ่อนตัวกรองของแท็บใช้งาน */
+$('.subtabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sub]'); if (!b) return;
+  $$('.subtabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('[data-pane]').forEach(p => p.hidden = p.dataset.pane !== b.dataset.sub);
+  $('#adFilter').hidden = b.dataset.sub === 'lab';
+});
+
+/* ส่งออก Excel (SheetJS โหลดเมื่อกดเท่านั้น ถ้าโหลดไม่ได้จะส่งออก CSV แทน) */
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+$('#fExport').addEventListener('click', async () => {
+  if (!S.ad) return;
+  const f = adFilter();
+  const usage = S.ad.rows.map(r => ({ เวลา: r.timestamp, staff_id: r.staff_id, ชื่อ: r.staff_name, ห้อง: r.notebook, ผลด่วน: r.quick_result,
+    คำถาม: r.question, คำตอบ: r.answer, คะแนนภาพรวม: r.score_overall, คะแนนเวลา: r.score_time, คะแนนเชื่อถือ: r.score_trust,
+    คะแนนเข้ากับงาน: r.score_workflow, ข้อเสนอแนะ: r.comment, ผลตรวจ: r.review_result, ผู้ตรวจ: r.reviewer_id, หมายเหตุผู้ตรวจ: r.review_note, ทดสอบ: r.is_test ? 'ใช่' : '' }));
+  const kpi = S.ad.kpis.map(k => ({ KPI: k.label, ค่า: k.value, หน่วย: k.unit, เป้า: k.target, n: k.n, ผู้ใช้ไม่ซ้ำ: k.users,
+    สถานะ: k.low_data ? 'ข้อมูลยังน้อย' : (k.status ? k.status.label : ''), รายละเอียด: (k.extra || []).map(x => x.label + ': ' + x.value).join(' | ') }));
+  const lab = (S.adLab ? S.adLab.rows : []).map(r => ({ เวลา: r.timestamp, staff_id: r.staff_id, ชื่อ: r.staff_name, กลุ่ม: r.group, รอบ: r.round,
+    วิธี: r.method, question_id: r.question_id, วินาที: r.seconds, คำตอบ: r.answer, ผลตรวจ: r.result, ผู้ตรวจ: r.reviewer_id }));
+  const name = `KM-Portal_${f.from || 'เริ่มต้น'}_${f.to || 'ล่าสุด'}`;
+  try {
+    if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kpi), 'KPI');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(usage.length ? usage : [{ หมายเหตุ: 'ไม่มีข้อมูล' }]), 'UsageLog');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lab.length ? lab : [{ หมายเหตุ: 'ไม่มีข้อมูล' }]), 'Workshop');
+    XLSX.writeFile(wb, name + '.xlsx');
+  } catch (e) {
+    const cols = Object.keys(usage[0] || { หมายเหตุ: '' });
+    const csv = '﻿' + [cols.join(',')].concat(usage.map(r => cols.map(c => '"' + String(r[c] ?? '').replace(/"/g, '""') + '"').join(','))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = name + '.csv'; a.click();
+    toast('โหลดตัวสร้าง Excel ไม่ได้ จึงส่งออกเป็น CSV (เปิดด้วย Excel ได้)', '');
+  }
+});
+
+/* ==================== router ==================== */
+function route() {
+  const r = (location.hash.replace(/^#\/?/, '') || 'use').split('?')[0];
+  const view = ['workshop', 'admin'].includes(r) ? r : 'use';
+  $$('.tabs a').forEach(a => { if (a.dataset.route === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  ['use', 'workshop', 'admin'].forEach(v => $('#v-' + v).hidden = v !== view);
+  if (view === 'use') loadUse(); else if (view === 'workshop') loadWorkshop(); else loadAdmin();
+}
+window.addEventListener('hashchange', route);
+
+(async function init() {
+  // ชื่อหน่วยงาน/โลโก้ (ไม่ต้องใช้รหัส)
+  api('branding').then(applyBranding).catch(() => { $('#brandSys').textContent = ''; });
+  route();
+})();
+</script>
+</body>
+</html>
